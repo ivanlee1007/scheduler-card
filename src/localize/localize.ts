@@ -25,6 +25,7 @@ import * as sv from './languages/sv.json';
 import * as uk from './languages/uk.json';
 import * as ur from './languages/ur.json';
 import * as zh_Hans from './languages/zh-Hans.json';
+import * as zh_Hant from './languages/zh-Hant.json';
 
 import { HomeAssistant } from '../lib/types';
 
@@ -59,6 +60,7 @@ const languages: any = {
   uk: uk,
   ur: ur,
   'zh-Hans': zh_Hans,
+  'zh-Hant': zh_Hant,
 };
 
 export function localize(

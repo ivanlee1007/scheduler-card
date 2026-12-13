@@ -1,0 +1,254 @@
+{
+  "services": {
+    "generic": {
+      "turn_on": "開啟",
+      "turn_off": "關閉",
+      "parameter_to_value": "{parameter} 設為 {value}",
+      "action_with_parameter": "{action}（{parameter}）"
+    },
+    "climate": {
+      "set_temperature": "設定溫度[ 至 {temperature}]",
+      "set_temperature_hvac_mode_heat": "暖氣[ 至 {temperature}]",
+      "set_temperature_hvac_mode_cool": "冷氣[ 至 {temperature}]",
+      "set_temperature_hvac_mode_heat_cool": "暖氣/冷氣[ 至 {temperature}]",
+      "set_temperature_hvac_mode_heat_cool_range": "暖氣/冷氣[ 至 {target_temp_low} - {target_temp_high}]",
+      "set_temperature_hvac_mode_auto": "自動[ 至 {temperature}]",
+      "set_hvac_mode": "設定模式[ 為 {hvac_mode}]",
+      "set_preset_mode": "設定預設模式[ 為 {preset_mode}]",
+      "set_fan_mode": "設定風扇模式[ 為 {fan_mode}]",
+      "set_swing_mode": "設定擺風模式[ 為 {swing_mode}]"
+    },
+    "cover": {
+      "close_cover": "關閉",
+      "open_cover": "開啟",
+      "set_cover_position": "設定位置[ 為 {position}]",
+      "set_cover_tilt_position": "設定傾斜位置[ 為 {tilt_position}]"
+    },
+    "fan": {
+      "set_percentage": "設定風速[ 為 {percentage}]",
+      "set_direction": "設定方向[ 為 {direction}]",
+      "oscillate": "設定擺動[ 為 {oscillate}]"
+    },
+    "humidifier": {
+      "set_humidity": "設定濕度[ 至 {humidity}]",
+      "set_mode": "設定模式[ 為 {mode}]"
+    },
+    "input_number": {
+      "set_value": "設定數值[ 至 {value}]"
+    },
+    "input_select": {
+      "select_option": "選擇選項[ {option}]"
+    },
+    "select": {
+      "select_option": "選擇選項[ {option}]"
+    },
+    "light": {
+      "turn_on": "開啟[ 並設定亮度為 {brightness}]"
+    },
+    "media_player": {
+      "select_source": "選擇來源[ {source}]"
+    },
+    "notify": {
+      "send_message": "發送通知"
+    },
+    "script": {
+      "execute": "執行"
+    },
+    "vacuum": {
+      "start_pause": "開始 / 暫停"
+    },
+    "water_heater": {
+      "set_operation_mode": "設定模式[ 為 {operation_mode}]",
+      "set_away_mode": "設定離家模式"
+    }
+  },
+  "ui": {
+    "components": {
+      "date": {
+        "day_types_short": {
+          "daily": "每日",
+          "workdays": "工作日",
+          "weekend": "週末"
+        },
+        "day_types_long": {
+          "daily": "每天",
+          "workdays": "於工作日",
+          "weekend": "於週末"
+        },
+        "days": "天",
+        "tomorrow": "明天",
+        "repeated_days": "每 {days}",
+        "repeated_days_except": "每天，除了 {excludedDays}",
+        "days_range": "從 {startDay} 至 {endDay}",
+        "next_week_day": "下{weekday}"
+      },
+      "time": {
+        "absolute": "{time}",
+        "interval": "從 {startTime} 至 {endTime}",
+        "at_midnight": "午夜",
+        "at_noon": "中午",
+        "at_sun_event": "{sunEvent}"
+      }
+    },
+    "dialog": {
+      "enable_schedule": {
+        "title": "完成修改",
+        "description": "您修改的排程目前已停用，要啟用嗎？"
+      },
+      "confirm_delete": {
+        "title": "要移除實體嗎？",
+        "description": "您確定要移除此實體嗎？"
+      },
+      "confirm_migrate": {
+        "title": "更新排程",
+        "description": "此變更將遺失部分設定。要繼續嗎？"
+      },
+      "weekday_picker": {
+        "title": "排程的重複日期",
+        "choose": "選擇…"
+      },
+      "entity_picker": {
+        "title": "選擇實體",
+        "choose": "選擇…",
+        "no_results": "找不到符合的項目"
+      },
+      "action_picker": {
+        "title": "選擇動作",
+        "show_all": "顯示所有支援的實體"
+      }
+    },
+    "panel": {
+      "common": {
+        "title": "排程器",
+        "new_schedule": "新增排程",
+        "default_name": "排程 #{id}"
+      },
+      "overview": {
+        "no_entries": "沒有要顯示的項目",
+        "backend_error": "無法連線至排程器元件。使用此卡片前，必須先安裝排程器（Scheduler）整合。",
+        "excluded_items": "已排除 {number} 個{if number is 1}項目{else}項目",
+        "hide_excluded": "隱藏已排除的項目",
+        "additional_tasks": "另有 {number} 個{if number is 1}任務{else}任務"
+      },
+      "editor": {
+        "repeated_days": "重複日期",
+        "start_time": "開始時間",
+        "stop_time": "結束時間",
+        "action": "動作",
+        "add_action": "新增動作",
+        "select_timeslot": "選擇一個時間段",
+        "toggle_single_mode": "切換為單次模式",
+        "toggle_scheme_mode": "切換為方案模式",
+        "validation_errors": {
+          "overlapping_time": "排程有時間段重疊",
+          "missing_target_entity": "一個或多個動作缺少目標實體",
+          "missing_service_parameter": "一個或多個動作缺少必要的設定",
+          "missing_action": "排程沒有任何動作"
+        }
+      },
+      "options": {
+        "conditions": {
+          "header": "條件",
+          "add_condition": "新增條件",
+          "new_condition": "新條件",
+          "types": {
+            "equal_to": "{entity} 等於 {value}",
+            "unequal_to": "{entity} 不等於 {value}",
+            "above": "{entity} 大於 {value}",
+            "below": "{entity} 小於 {value}"
+          },
+          "options": {
+            "logic_and": "所有條件都必須成立",
+            "logic_or": "任一個條件成立即可",
+            "track_changes": "條件變更時重新評估"
+          }
+        },
+        "period": {
+          "header": "生效期間",
+          "start_date": "從",
+          "end_date": "到"
+        },
+        "repeat_type": "完成後的行為",
+        "tags": "標籤"
+      },
+      "card_editor": {
+        "tabs": {
+          "entities": "實體",
+          "other": "其他"
+        },
+        "fields": {
+          "title": {
+            "heading": "卡片標題",
+            "options": {
+              "standard": "標準",
+              "hidden": "隱藏",
+              "custom": "自訂"
+            },
+            "custom_title": "自訂標題"
+          },
+          "discover_existing": {
+            "heading": "顯示所有排程",
+            "description": "這會設定「顯示現有項目（discover existing）」參數。先前建立的排程將自動新增至卡片。 "
+          },
+          "time_step": {
+            "heading": "時間步長",
+            "description": "建立排程時的時間解析度（分鐘）",
+            "unit_minutes": "分鐘"
+          },
+          "default_editor": {
+            "heading": "預設時間編輯器",
+            "options": {
+              "single": "單次排程模式",
+              "scheme": "時間方案模式"
+            }
+          },
+          "sort_by": {
+            "heading": "排序選項",
+            "description": "排程在卡片中的顯示順序",
+            "options": {
+              "relative_time": "距下次動作的剩餘時間",
+              "title": "排程顯示的標題",
+              "state": "優先顯示作用中的排程"
+            }
+          },
+          "display_format_primary": {
+            "heading": "顯示的主要資訊",
+            "description": "設定總覽中排程使用哪個標籤",
+            "options": {
+              "default": "排程名稱",
+              "entity_action": "任務摘要"
+            }
+          },
+          "display_format_secondary": {
+            "heading": "顯示的次要資訊",
+            "description": "設定總覽中要顯示的其他屬性",
+            "options": {
+              "relative_time": "距下次動作的剩餘時間",
+              "time": "下次動作的設定時間",
+              "days": "每週重複日期",
+              "additional_tasks": "額外任務數量"
+            }
+          },
+          "show_header_toggle": {
+            "heading": "顯示標題切換開關",
+            "description": "在卡片頂部顯示切換開關，用於啟用/停用所有實體"
+          },
+          "show_toggle_switches": {
+            "heading": "顯示切換開關",
+            "description": "在卡片中為每個排程顯示切換開關"
+          },
+          "tags": {
+            "heading": "標籤",
+            "description": "使用標籤將排程分配到多個卡片"
+          },
+          "entities": {
+            "button_label": "設定包含的實體",
+            "heading": "包含的實體",
+            "description": "選取您要用排程控制的實體。按一下群組即可展開。請注意，部分實體（如感測器）只能用作條件，不能用於動作。",
+            "included_number": "已選取 {number}/{total}"
+          }
+        }
+      }
+    }
+  }
+}
