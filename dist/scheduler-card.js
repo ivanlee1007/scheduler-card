@@ -885,28 +885,31 @@ var se,ae;class oe extends y{constructor(){super(...arguments),this.renderOption
 
         <div class="two-columns" style="margin: 10px 0px 15px 0px">
           <div class="column">
-            <ha-formfield label="${Xi("ui.panel.card_editor.fields.discover_existing.heading",this.hass)}">
+            <div class="formfield">
               <ha-switch
                 ?checked=${!1!==this._config.discover_existing}
                 @change=${e=>{this._updateConfig({discover_existing:e.target.checked})}}
               ></ha-switch>
-            </ha-formfield>
+              <span>${Xi("ui.panel.card_editor.fields.discover_existing.heading",this.hass)}</span>
+            </div>
           </div>
           <div class="column">
-            <ha-formfield label="${Xi("ui.panel.card_editor.fields.show_header_toggle.heading",this.hass)}">
+            <div class="formfield">
               <ha-switch
                 ?checked=${this._config.show_header_toggle}
                 @change=${e=>{this._updateConfig({show_header_toggle:e.target.checked})}}
               ></ha-switch>
-            </ha-formfield>
+              <span>${Xi("ui.panel.card_editor.fields.show_header_toggle.heading",this.hass)}</span>
+            </div>
           </div>
           <div class="column">
-            <ha-formfield label="${Xi("ui.panel.card_editor.fields.show_toggle_switches.heading",this.hass)}">
+            <div class="formfield">
               <ha-switch
                 ?checked=${!1!==this._config.show_toggle_switches}
                 @change=${e=>{this._updateConfig({show_toggle_switches:e.target.checked})}}
               ></ha-switch>
-            </ha-formfield>
+              <span>${Xi("ui.panel.card_editor.fields.show_toggle_switches.heading",this.hass)}</span>
+            </div>
           </div>
         </div>
 
@@ -1001,50 +1004,50 @@ var se,ae;class oe extends y{constructor(){super(...arguments),this.renderOption
 
         <div class="two-columns">
           <div class="column">
-            <ha-formfield
-              label="${Xi("ui.panel.card_editor.fields.display_format_secondary.options.relative_time",this.hass)}"
-            >
+            <div class="formfield">
               <ha-checkbox
                 value="relative-time"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[(null===(a=this._config.display_options)||void 0===a?void 0:a.secondary_info)||He].flat().includes("relative-time")}
               >
               </ha-checkbox>
-            </ha-formfield>
+              <span
+                >${Xi("ui.panel.card_editor.fields.display_format_secondary.options.relative_time",this.hass)}</span
+              >
+            </div>
 
-            <ha-formfield
-              label="${Xi("ui.panel.card_editor.fields.display_format_secondary.options.time",this.hass)}"
-            >
+            <div class="formfield">
               <ha-checkbox
                 value="time"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[(null===(o=this._config.display_options)||void 0===o?void 0:o.secondary_info)||He].flat().includes("time")}
               >
               </ha-checkbox>
-            </ha-formfield>
+              <span>${Xi("ui.panel.card_editor.fields.display_format_secondary.options.time",this.hass)}</span>
+            </div>
           </div>
           <div class="column">
-            <ha-formfield
-              label="${Xi("ui.panel.card_editor.fields.display_format_secondary.options.days",this.hass)}"
-            >
+            <div class="formfield">
               <ha-checkbox
                 value="days"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[(null===(n=this._config.display_options)||void 0===n?void 0:n.secondary_info)||He].flat().includes("days")}
               >
               </ha-checkbox>
-            </ha-formfield>
+              <span>${Xi("ui.panel.card_editor.fields.display_format_secondary.options.days",this.hass)}</span>
+            </div>
 
-            <ha-formfield
-              label="${Xi("ui.panel.card_editor.fields.display_format_secondary.options.additional_tasks",this.hass)}"
-            >
+            <div class="formfield">
               <ha-checkbox
                 value="additional-tasks"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[(null===(r=this._config.display_options)||void 0===r?void 0:r.secondary_info)||He].flat().includes("additional-tasks")}
               >
               </ha-checkbox>
-            </ha-formfield>
+              <span
+                >${Xi("ui.panel.card_editor.fields.display_format_secondary.options.additional_tasks",this.hass)}</span
+              >
+            </div>
           </div>
         </div>
 
@@ -1085,7 +1088,7 @@ var se,ae;class oe extends y{constructor(){super(...arguments),this.renderOption
           </div>
         </scheduler-settings-row>
       </div>
-    `}_setEnableTitle(e){e.target.checked?this.title.length?this._updateConfig({title:this.title}):this._updateConfig({title:!0}):this._updateConfig({title:!1})}_setTitle(e){const t=e.target.value;this.title=t,t!==Xi("ui.panel.common.title",this.hass)&&t.length?this._updateConfig({title:t}):this._updateConfig({title:!0})}_setSortBy(e){var t;let i=[(null===(t=this._config)||void 0===t?void 0:t.sort_by)||Re].flat();i=i.filter(e=>"state"==e),i.includes(e)||(i=[...i,e]),this._updateConfig({sort_by:i})}_setDisplayOptionsPrimary(e){var t;const i=Object.assign(Object.assign({},null===(t=this._config)||void 0===t?void 0:t.display_options),{primary_info:e});this._updateConfig({display_options:i})}_setDisplayOptionsSecondary(e){var t;const i=e.target.value,s=e.target.checked;let a=Object.assign({},null===(t=this._config)||void 0===t?void 0:t.display_options),o=[a.secondary_info||[]].flat();o=s?Array.from(new Set([...o,i])):o.filter(e=>e!==i),o.sort((e,t)=>{const i={"relative-time":1,time:o.includes("relative-time")?3:2,days:o.includes("relative-time")?2:3,"additional-tasks":4},s=Object.keys(i).includes(e)?i[e]:5,a=Object.keys(i).includes(t)?i[t]:5;return s>a?1:s<a?-1:0}),a=Object.assign(Object.assign({},a),{secondary_info:[...o]}),this._updateConfig({display_options:a})}async _showIncludedEntitiesDialog(e){let t=(this._config.include||[]).filter(e=>!e.includes(".")),i=(this._config.include||[]).filter(e=>e.includes("."));const s=await Bs(this.hass);let a=Object.assign(Object.assign({},this._config),{customize:Object.assign(Object.assign({},s),this._config.customize||{})});await new Promise(s=>{const o={cancel:()=>s(null),confirm:e=>s(e),domains:t,entities:i,cardConfig:a};Fs(e.target,"show-dialog",{dialogTag:"dialog-select-entities",dialogImport:()=>Promise.resolve().then(function(){return ba}),dialogParams:o})}).then(e=>{e&&this._updateConfig({include:[...e.domains,...e.entities]})})}_customTagConfirmClick(e){let t=e.target;t=t.parentElement,t=t.parentElement;t.querySelector("ha-button").click();let i=String(this.customTagValue).trim();if(i.length){let e=[this._config.tags||[]].flat();e=[...new Set([...e,i])],this._updateConfig({tags:e})}this.customTagValue=""}_updateConfig(e){this._config&&(this._config=Object.assign(Object.assign({},this._config),e),Fs(this,"config-changed",{config:this._config}))}};Ca.styles=r`
+    `}_setEnableTitle(e){e.target.checked?this.title.length?this._updateConfig({title:this.title}):this._updateConfig({title:!0}):this._updateConfig({title:!1})}_setTitle(e){const t=e.target.value;this.title=t,t!==Xi("ui.panel.common.title",this.hass)&&t.length?this._updateConfig({title:t}):this._updateConfig({title:!0})}_setSortBy(e){var t;let i=[(null===(t=this._config)||void 0===t?void 0:t.sort_by)||Re].flat();i=i.filter(e=>"state"==e),i.includes(e)||(i=[...i,e]),this._updateConfig({sort_by:i})}_setDisplayOptionsPrimary(e){var t;const i=Object.assign(Object.assign({},null===(t=this._config)||void 0===t?void 0:t.display_options),{primary_info:e});this._updateConfig({display_options:i})}_setDisplayOptionsSecondary(e){var t;const i=e.target.value,s=e.target.checked;let a=Object.assign({},null===(t=this._config)||void 0===t?void 0:t.display_options),o=[a.secondary_info||[]].flat();o=s?Array.from(new Set([...o,i])):o.filter(e=>e!==i),o.sort((e,t)=>{const i={"relative-time":1,time:o.includes("relative-time")?3:2,days:o.includes("relative-time")?2:3,"additional-tasks":4},s=Object.keys(i).includes(e)?i[e]:5,a=Object.keys(i).includes(t)?i[t]:5;return s>a?1:s<a?-1:0}),a=Object.assign(Object.assign({},a),{secondary_info:[...o]}),this._updateConfig({display_options:a})}async _showIncludedEntitiesDialog(e){const t=(this._config.include||[]).filter(e=>!e.includes(".")),i=(this._config.include||[]).filter(e=>e.includes(".")),s=await Bs(this.hass),a=Object.assign(Object.assign({},this._config),{customize:Object.assign(Object.assign({},s),this._config.customize||{})});await new Promise(s=>{const o={cancel:()=>s(null),confirm:e=>s(e),domains:t,entities:i,cardConfig:a};Fs(e.target,"show-dialog",{dialogTag:"dialog-select-entities",dialogImport:()=>Promise.resolve().then(function(){return ba}),dialogParams:o})}).then(e=>{e&&this._updateConfig({include:[...e.domains,...e.entities]})})}_customTagConfirmClick(e){let t=e.target;t=t.parentElement,t=t.parentElement;t.querySelector("ha-button").click();const i=String(this.customTagValue).trim();if(i.length){let e=[this._config.tags||[]].flat();e=[...new Set([...e,i])],this._updateConfig({tags:e})}this.customTagValue=""}_updateConfig(e){this._config&&(this._config=Object.assign(Object.assign({},this._config),e),Fs(this,"config-changed",{config:this._config}))}};Ca.styles=r`
     div.entities-list {
       max-height: 500px;
       overflow: auto;
@@ -1137,6 +1140,16 @@ var se,ae;class oe extends y{constructor(){super(...arguments),this.renderOption
     }
     ha-checkbox {
       padding: 8px 0px;
+    }
+    div.two-columns .column > .formfield,
+    .formfield {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    .formfield > span {
+      user-select: none;
     }
     div.radio {
       display: flex;
@@ -2892,4 +2905,4 @@ var se,ae;class oe extends y{constructor(){super(...arguments),this.renderOption
     .card-actions > * {
       display: flex;
     }
-  `,t([le({attribute:!1})],e.SchedulerCard.prototype,"hass",void 0),t([le()],e.SchedulerCard.prototype,"_config",void 0),t([ce()],e.SchedulerCard.prototype,"schedules",void 0),t([ce()],e.SchedulerCard.prototype,"showDiscovered",void 0),e.SchedulerCard=t([re("scheduler-card")],e.SchedulerCard),window.customCards=window.customCards||[],window.customCards.push({type:"scheduler-card",name:"Scheduler Card",description:"Card to manage schedule entities made with scheduler-component."}),console.info(`%c  SCHEDULER-CARD  \n%c  Version: ${"v4.1.0".padEnd(7," ")}`,"color: orange; font-weight: bold; background: black","color: white; font-weight: bold; background: dimgray"),e}({});
+  `,t([le({attribute:!1})],e.SchedulerCard.prototype,"hass",void 0),t([le()],e.SchedulerCard.prototype,"_config",void 0),t([ce()],e.SchedulerCard.prototype,"schedules",void 0),t([ce()],e.SchedulerCard.prototype,"showDiscovered",void 0),e.SchedulerCard=t([re("scheduler-card")],e.SchedulerCard),window.customCards=window.customCards||[],window.customCards.push({type:"scheduler-card",name:"Scheduler Card",description:"Card to manage schedule entities made with scheduler-component."}),console.info(`%c  SCHEDULER-CARD  \n%c  Version: ${"v4.1.1".padEnd(7," ")}`,"color: orange; font-weight: bold; background: black","color: white; font-weight: bold; background: dimgray"),e}({});
