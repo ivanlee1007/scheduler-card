@@ -226,7 +226,6 @@ export class DialogSelectEntities extends LitElement {
   _toggleSelectEntity(ev: Event) {
     let listItem = ev.target as HTMLElement;
     while (listItem.tagName != 'SCHEDULER-LIST-ITEM') listItem = listItem.parentElement as HTMLElement;
-    const checkbox = listItem.querySelector('ha-checkbox') as HTMLInputElement;
     const key = listItem.getAttribute('key') as string;
     if (this._params!.entities.includes(key)) {
       this._params = {
@@ -239,6 +238,16 @@ export class DialogSelectEntities extends LitElement {
         entities: [...this._params!.entities, key],
       };
     }
+  }
+
+  // Clicking the checkbox's visual area fires two click events (the label click
+  // plus the input click forwarded by label activation), while its change event
+  // fires exactly once. The checkbox therefore handles its own toggling via
+  // @change, and row clicks originating from it are ignored here to prevent a
+  // double toggle that cancels itself out.
+  private _handleEntityRowClick(ev: Event) {
+    if (ev.composedPath().some((n) => n instanceof Element && n.tagName === 'HA-CHECKBOX')) return;
+    this._toggleSelectEntity(ev);
   }
 
   _toggleSelectDomain(ev: Event, isSelected: boolean) {
@@ -384,7 +393,7 @@ export class DialogSelectEntities extends LitElement {
                         graphic="icon"
                         twoline
                         hasMeta
-                        @click=${this._toggleSelectEntity}
+                        @click=${this._handleEntityRowClick}
                         class="nested"
                         key="${e.key}"
                       >
@@ -400,6 +409,7 @@ export class DialogSelectEntities extends LitElement {
                         <ha-checkbox
                           slot="meta"
                           ?checked=${this._params?.entities.includes(e.key) || this._params?.domains.includes(domain)}
+                          @change=${this._toggleSelectEntity}
                         ></ha-checkbox>
 
                         <span>${e.name}</span>
