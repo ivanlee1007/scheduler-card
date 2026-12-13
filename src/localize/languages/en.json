@@ -174,7 +174,9 @@
       "card_editor": {
         "tabs": {
           "entities": "Entities",
-          "other": "Other"
+          "other": "Other",
+          "primary": "Main settings",
+          "advanced": "Advanced settings"
         },
         "fields": {
           "title": {

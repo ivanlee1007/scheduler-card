@@ -1,4 +1,4 @@
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators';
 import { DialogSelectEntitiesParams } from './dialogs/dialog-select-entities';
 import { HomeAssistant } from './lib/types';
@@ -42,6 +42,9 @@ export class SchedulerCardEditor extends LitElement {
 
   @state() customTagValue: string = '';
 
+  @state()
+  private _activeTab: 'main' | 'advanced' = 'main';
+
   async firstUpdated() {
     this.title = typeof this._config.title == 'string' ? this._config.title : '';
 
@@ -50,7 +53,11 @@ export class SchedulerCardEditor extends LitElement {
     this.tagOptions = tagOptions;
   }
 
-  render() {
+  private _setTab(tab: 'main' | 'advanced') {
+    this._activeTab = tab;
+  }
+
+  render(): TemplateResult {
     const timeStepSelector = <NumberSelector>{
       number: {
         min: 0,
@@ -70,78 +77,90 @@ export class SchedulerCardEditor extends LitElement {
 
     return html`
       <div class="card-config">
-        <ha-button @click=${this._showIncludedEntitiesDialog} outlined>
-          ${localize('ui.panel.card_editor.fields.entities.button_label', this.hass)}
-          <ha-svg-icon slot="trailingIcon" .path=${mdiArrowRight}></ha-svg-icon>
-        </ha-button>
+        <div class="subtabs">
+          <button
+            type="button"
+            class="subtab-btn ${this._activeTab == 'main' ? 'active' : ''}"
+            @click=${() => this._setTab('main')}
+          >
+            ${localize('ui.panel.card_editor.tabs.primary', this.hass)}
+          </button>
+          <button
+            type="button"
+            class="subtab-btn ${this._activeTab == 'advanced' ? 'active' : ''}"
+            @click=${() => this._setTab('advanced')}
+          >
+            ${localize('ui.panel.card_editor.tabs.advanced', this.hass)}
+          </button>
+        </div>
+        ${this._activeTab == 'main' ? this._renderMainTab(timeStepSelector, tagSelector) : this._renderAdvancedTab(timeStepSelector, tagSelector)}
+      </div>
+    `;
+  }
 
-        <scheduler-settings-row ?showPrefix=${true}>
-          <ha-checkbox slot="prefix" ?checked=${this._config.title !== false} @change=${this._setEnableTitle}>
-          </ha-checkbox>
-          <span slot="heading">${localize('ui.panel.card_editor.fields.title.heading', this.hass)}</span>
-
-          <ha-input
-            .value=${this.title}
-            @input=${this._setTitle}
-            .placeholder=${localize('ui.panel.common.title', this.hass)}
-            ?disabled=${this._config.title === false}
-          ></ha-input>
-        </scheduler-settings-row>
-
-        <div class="two-columns" style="margin: 10px 0px 15px 0px">
-          <div class="column">
-            <div class="formfield">
-              <ha-switch
-                ?checked=${this._config.discover_existing !== false}
-                @change=${(ev: Event) => {
-                  this._updateConfig({ discover_existing: (ev.target as HTMLInputElement).checked });
-                }}
-              ></ha-switch>
-              <span>${localize('ui.panel.card_editor.fields.discover_existing.heading', this.hass)}</span>
-            </div>
-          </div>
-          <div class="column">
-            <div class="formfield">
-              <ha-switch
-                ?checked=${this._config.show_header_toggle}
-                @change=${(ev: Event) => {
-                  this._updateConfig({ show_header_toggle: (ev.target as HTMLInputElement).checked });
-                }}
-              ></ha-switch>
-              <span>${localize('ui.panel.card_editor.fields.show_header_toggle.heading', this.hass)}</span>
-            </div>
-          </div>
-          <div class="column">
-            <div class="formfield">
-              <ha-switch
-                ?checked=${this._config.show_toggle_switches !== false}
-                @change=${(ev: Event) => {
-                  this._updateConfig({ show_toggle_switches: (ev.target as HTMLInputElement).checked });
-                }}
-              ></ha-switch>
-              <span>${localize('ui.panel.card_editor.fields.show_toggle_switches.heading', this.hass)}</span>
-            </div>
-          </div>
+  private _renderMainTab(_timeStepSelector: NumberSelector, _tagSelector: SelectSelector): TemplateResult {
+    return html`
+      <div class="tab-panel">
+        <div class="srow">
+          <ha-button class="full-width" @click=${this._showIncludedEntitiesDialog} outlined>
+            ${localize('ui.panel.card_editor.fields.entities.button_label', this.hass)}
+            <ha-svg-icon slot="trailingIcon" .path=${mdiArrowRight}></ha-svg-icon>
+          </ha-button>
         </div>
 
-        <scheduler-settings-row>
-          <span slot="heading">${localize('ui.panel.card_editor.fields.time_step.heading', this.hass)}</span>
+        <div class="srow">
+          <span class="srow-label">
+            <span>${localize('ui.panel.card_editor.fields.discover_existing.heading', this.hass)}</span>
+            <span class="srow-desc"
+              >${localize('ui.panel.card_editor.fields.discover_existing.description', this.hass)}</span
+            >
+          </span>
+          <span class="srow-ctl">
+            <ha-switch
+              ?checked=${this._config.discover_existing !== false}
+              @change=${(ev: Event) => {
+                this._updateConfig({ discover_existing: (ev.target as HTMLInputElement).checked });
+              }}
+            ></ha-switch>
+          </span>
+        </div>
 
-          <scheduler-combo-selector
-            .hass=${this.hass}
-            .config=${timeStepSelector}
-            .value=${this._config.time_step || DEFAULT_TIME_STEP}
-            @value-changed=${(ev: CustomEvent) => {
-              this._updateConfig({ time_step: ev.detail.value });
-            }}
-          >
-          </scheduler-combo-selector>
-        </scheduler-settings-row>
+        <div class="srow">
+          <span class="srow-label">
+            <span>${localize('ui.panel.card_editor.fields.title.heading', this.hass)}</span>
+          </span>
+          <span class="srow-ctl grow">
+            <ha-checkbox ?checked=${this._config.title !== false} @change=${this._setEnableTitle}></ha-checkbox>
+            <ha-input
+              .value=${this.title}
+              @input=${this._setTitle}
+              .placeholder=${localize('ui.panel.common.title', this.hass)}
+              ?disabled=${this._config.title === false}
+            ></ha-input>
+          </span>
+        </div>
 
-        <span>${localize('ui.panel.card_editor.fields.default_editor.heading', this.hass)}</span>
-        <div class="two-columns">
+        <div class="srow">
+          <span class="srow-label">
+            <span>${localize('ui.panel.card_editor.fields.show_toggle_switches.heading', this.hass)}</span>
+            <span class="srow-desc"
+              >${localize('ui.panel.card_editor.fields.show_toggle_switches.description', this.hass)}</span
+            >
+          </span>
+          <span class="srow-ctl">
+            <ha-switch
+              ?checked=${this._config.show_toggle_switches !== false}
+              @change=${(ev: Event) => {
+                this._updateConfig({ show_toggle_switches: (ev.target as HTMLInputElement).checked });
+              }}
+            ></ha-switch>
+          </span>
+        </div>
+
+        <div class="optgroup">
+          <div class="optgroup-title">${localize('ui.panel.card_editor.fields.default_editor.heading', this.hass)}</div>
           <div
-            class="column radio"
+            class="radio"
             @click=${() => {
               this._updateConfig({ default_editor: EditorMode.Single });
             }}
@@ -153,7 +172,7 @@ export class SchedulerCardEditor extends LitElement {
             <span>${localize('ui.panel.card_editor.fields.default_editor.options.single', this.hass)}</span>
           </div>
           <div
-            class="column radio"
+            class="radio"
             @click=${() => {
               this._updateConfig({ default_editor: EditorMode.Scheme });
             }}
@@ -165,120 +184,178 @@ export class SchedulerCardEditor extends LitElement {
             <span>${localize('ui.panel.card_editor.fields.default_editor.options.scheme', this.hass)}</span>
           </div>
         </div>
+      </div>
+    `;
+  }
 
-        <span slot="heading">${localize('ui.panel.card_editor.fields.sort_by.heading', this.hass)}</span>
+  private _renderAdvancedTab(timeStepSelector: NumberSelector, tagSelector: SelectSelector): TemplateResult {
+    const sortBy = [this._config.sort_by || DEFAULT_SORT_BY].flat();
+    return html`
+      <div class="tab-panel">
+        <div class="srow">
+          <span class="srow-label">
+            <span>${localize('ui.panel.card_editor.fields.show_header_toggle.heading', this.hass)}</span>
+            <span class="srow-desc"
+              >${localize('ui.panel.card_editor.fields.show_header_toggle.description', this.hass)}</span
+            >
+          </span>
+          <span class="srow-ctl">
+            <ha-switch
+              ?checked=${this._config.show_header_toggle}
+              @change=${(ev: Event) => {
+                this._updateConfig({ show_header_toggle: (ev.target as HTMLInputElement).checked });
+              }}
+            ></ha-switch>
+          </span>
+        </div>
 
-        <div class="two-columns">
-          <div
-            class="column radio"
-            @click=${() => {
-              this._setSortBy('relative-time');
-            }}
-          >
+        <div class="srow">
+          <span class="srow-label">
+            <span>${localize('ui.panel.card_editor.fields.time_step.heading', this.hass)}</span>
+            <span class="srow-desc">${localize('ui.panel.card_editor.fields.time_step.description', this.hass)}</span>
+          </span>
+          <span class="srow-ctl grow">
+            <scheduler-combo-selector
+              .hass=${this.hass}
+              .config=${timeStepSelector}
+              .value=${this._config.time_step || DEFAULT_TIME_STEP}
+              @value-changed=${(ev: CustomEvent) => {
+                this._updateConfig({ time_step: ev.detail.value });
+              }}
+            >
+            </scheduler-combo-selector>
+          </span>
+        </div>
+
+        <div class="optgroup">
+          <div class="optgroup-title">${localize('ui.panel.card_editor.fields.sort_by.heading', this.hass)}</div>
+          <div class="radio" @click=${() => this._setSortBy('relative-time')}>
             <ha-icon
-              icon="${[this._config.sort_by || DEFAULT_SORT_BY].flat().includes('relative-time') ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
-              class="${[this._config.sort_by || DEFAULT_SORT_BY].flat().includes('relative-time') ? 'checked' : ''}"
+              icon="${sortBy.includes('relative-time') ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
+              class="${sortBy.includes('relative-time') ? 'checked' : ''}"
             ></ha-icon>
             <span>${localize('ui.panel.card_editor.fields.sort_by.options.relative_time', this.hass)}</span>
           </div>
-          <div
-            class="column radio"
-            @click=${() => {
-              this._setSortBy('title');
-            }}
-          >
+          <div class="radio" @click=${() => this._setSortBy('title')}>
             <ha-icon
-              icon="${[this._config.sort_by || DEFAULT_SORT_BY].flat().includes('title') ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
-              class="${[this._config.sort_by || DEFAULT_SORT_BY].flat().includes('title') ? 'checked' : ''}"
+              icon="${sortBy.includes('title') ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
+              class="${sortBy.includes('title') ? 'checked' : ''}"
             ></ha-icon>
             <span>${localize('ui.panel.card_editor.fields.sort_by.options.title', this.hass)}</span>
           </div>
+          <div class="checkrow">
+            <ha-checkbox
+              value="state"
+              ?checked=${sortBy.includes('state')}
+              @change=${this._setSortByState}
+            ></ha-checkbox>
+            <span class="checkrow-label">
+              <span>${localize('ui.panel.card_editor.fields.sort_by.options.state', this.hass)}</span>
+              <span class="srow-desc">${localize('ui.panel.card_editor.fields.sort_by.description', this.hass)}</span>
+            </span>
+          </div>
         </div>
 
-        <span>${localize('ui.panel.card_editor.fields.display_format_primary.heading', this.hass)}</span>
-
-        <div class="two-columns">
-          <div
-            class="column radio"
-            @click=${() => {
-              this._setDisplayOptionsPrimary('default');
-            }}
-          >
+        <div class="optgroup">
+          <div class="optgroup-title">
+            ${localize('ui.panel.card_editor.fields.display_format_primary.heading', this.hass)}
+          </div>
+          <div class="radio" @click=${() => this._setDisplayOptionsPrimary('default')}>
             <ha-icon
-              icon="${[this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY].flat().includes('default') ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
-              class="${[this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY].flat().includes('default') ? 'checked' : ''}"
+              icon="${
+                [this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY].flat().includes('default')
+                  ? 'mdi:radiobox-marked'
+                  : 'mdi:radiobox-blank'
+              }"
+              class="${
+                [this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY].flat().includes('default')
+                  ? 'checked'
+                  : ''
+              }"
             ></ha-icon>
             <span>${localize('ui.panel.card_editor.fields.display_format_primary.options.default', this.hass)}</span>
           </div>
-          <div
-            class="column radio"
-            @click=${() => {
-              this._setDisplayOptionsPrimary('{entity}: {action}');
-            }}
-          >
+          <div class="radio" @click=${() => this._setDisplayOptionsPrimary('{entity}: {action}')}>
             <ha-icon
-              icon="${[this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY].flat().includes('{entity}: {action}') ? 'mdi:radiobox-marked' : 'mdi:radiobox-blank'}"
-              class="${[this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY].flat().includes('{entity}: {action}') ? 'checked' : ''}"
+              icon="${
+                [this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY]
+                  .flat()
+                  .includes('{entity}: {action}')
+                  ? 'mdi:radiobox-marked'
+                  : 'mdi:radiobox-blank'
+              }"
+              class="${
+                [this._config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY]
+                  .flat()
+                  .includes('{entity}: {action}')
+                  ? 'checked'
+                  : ''
+              }"
             ></ha-icon>
             <span
               >${localize('ui.panel.card_editor.fields.display_format_primary.options.entity_action', this.hass)}</span
             >
           </div>
         </div>
-        <span>${localize('ui.panel.card_editor.fields.display_format_secondary.heading', this.hass)}</span>
 
-        <div class="two-columns">
-          <div class="column">
-            <div class="formfield">
+        <div class="optgroup">
+          <div class="optgroup-title">
+            ${localize('ui.panel.card_editor.fields.display_format_secondary.heading', this.hass)}
+          </div>
+          <div class="grid2">
+            <div class="checkrow">
               <ha-checkbox
                 value="relative-time"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[this._config.display_options?.secondary_info || DEFAULT_SECONDARY_INFO_DISPLAY].flat().includes('relative-time')}
               >
               </ha-checkbox>
-              <span
+              <span class="checkrow-label"
                 >${localize('ui.panel.card_editor.fields.display_format_secondary.options.relative_time', this.hass)}</span
               >
             </div>
-
-            <div class="formfield">
-              <ha-checkbox
-                value="time"
-                @change=${this._setDisplayOptionsSecondary}
-                ?checked=${[this._config.display_options?.secondary_info || DEFAULT_SECONDARY_INFO_DISPLAY].flat().includes('time')}
-              >
-              </ha-checkbox>
-              <span>${localize('ui.panel.card_editor.fields.display_format_secondary.options.time', this.hass)}</span>
-            </div>
-          </div>
-          <div class="column">
-            <div class="formfield">
+            <div class="checkrow">
               <ha-checkbox
                 value="days"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[this._config.display_options?.secondary_info || DEFAULT_SECONDARY_INFO_DISPLAY].flat().includes('days')}
               >
               </ha-checkbox>
-              <span>${localize('ui.panel.card_editor.fields.display_format_secondary.options.days', this.hass)}</span>
+              <span class="checkrow-label"
+                >${localize('ui.panel.card_editor.fields.display_format_secondary.options.days', this.hass)}</span
+              >
             </div>
-
-            <div class="formfield">
+            <div class="checkrow">
+              <ha-checkbox
+                value="time"
+                @change=${this._setDisplayOptionsSecondary}
+                ?checked=${[this._config.display_options?.secondary_info || DEFAULT_SECONDARY_INFO_DISPLAY].flat().includes('time')}
+              >
+              </ha-checkbox>
+              <span class="checkrow-label"
+                >${localize('ui.panel.card_editor.fields.display_format_secondary.options.time', this.hass)}</span
+              >
+            </div>
+            <div class="checkrow">
               <ha-checkbox
                 value="additional-tasks"
                 @change=${this._setDisplayOptionsSecondary}
                 ?checked=${[this._config.display_options?.secondary_info || DEFAULT_SECONDARY_INFO_DISPLAY].flat().includes('additional-tasks')}
               >
               </ha-checkbox>
-              <span
+              <span class="checkrow-label"
                 >${localize('ui.panel.card_editor.fields.display_format_secondary.options.additional_tasks', this.hass)}</span
               >
             </div>
           </div>
         </div>
 
-        <scheduler-settings-row>
-          <span slot="heading">${localize('ui.panel.card_editor.fields.tags.heading', this.hass)}</span>
-          <div style="display: flex; flex: 1; flex-direction: column">
+        <div class="srow column-row">
+          <span class="srow-label">
+            <span>${localize('ui.panel.card_editor.fields.tags.heading', this.hass)}</span>
+            <span class="srow-desc">${localize('ui.panel.card_editor.fields.tags.description', this.hass)}</span>
+          </span>
+          <div class="srow-ctl grow">
             <scheduler-combo-selector
               .hass=${this.hass}
               .config=${tagSelector}
@@ -323,7 +400,7 @@ export class SchedulerCardEditor extends LitElement {
               </div>
             </ha-dropdown>
           </div>
-        </scheduler-settings-row>
+        </div>
       </div>
     `;
   }
@@ -346,6 +423,15 @@ export class SchedulerCardEditor extends LitElement {
     let config = [this._config?.sort_by || DEFAULT_SORT_BY].flat();
     config = config.filter((e) => e == 'state');
     if (!config.includes(value)) config = [...config, value];
+    this._updateConfig({ sort_by: config });
+  }
+
+  private _setSortByState(ev: Event) {
+    const checked = (ev.target as HTMLInputElement).checked;
+    let config = [this._config?.sort_by || DEFAULT_SORT_BY].flat();
+    config = config.filter((e) => e !== 'state');
+    if (!config.some((e) => e === 'relative-time' || e === 'title')) config = ['relative-time', ...config];
+    if (checked) config = [...config, 'state'];
     this._updateConfig({ sort_by: config });
   }
 
@@ -465,42 +551,116 @@ export class SchedulerCardEditor extends LitElement {
     ha-input {
       width: 100%;
     }
-    div.two-columns {
-      display: flex;
-      flex-direction: row;
-    }
-    div.two-columns .column {
-      flex: 50%;
-    }
-    div.two-columns .column > * {
-      display: flex;
-      flex-direction: column;
-    }
-    scheduler-combo-selector {
-      min-width: 240px;
-    }
+
     ha-dropdown {
       display: block;
     }
-    ha-checkbox {
-      padding: 8px 0px;
-    }
-    div.two-columns .column > .formfield,
-    .formfield {
+
+    /* ---- sub tabs (main / advanced) ---- */
+    .subtabs {
       display: flex;
-      flex-direction: row;
+      gap: 4px;
+      border-bottom: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+      position: sticky;
+      top: 0;
+      background: var(--card-background-color, #fff);
+      z-index: 2;
+      padding-top: 4px;
+    }
+    .subtab-btn {
+      border: none;
+      background: none;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--secondary-text-color, #6b7280);
+      padding: 10px 14px 8px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+    }
+    .subtab-btn:hover {
+      color: var(--primary-text-color, #1f2937);
+    }
+    .subtab-btn.active {
+      color: var(--primary-color, #0097a7);
+      border-bottom-color: var(--primary-color, #0097a7);
+    }
+    .tab-panel {
+      padding: 4px 0 12px;
+    }
+
+    /* ---- settings rows: label left, control right ---- */
+    .srow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 2px;
+      border-bottom: 1px solid var(--divider-color, rgba(0, 0, 0, 0.06));
+    }
+    .srow:last-child {
+      border-bottom: none;
+    }
+    .srow.column-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .srow-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .srow-desc {
+      font-size: 0.75rem;
+      color: var(--secondary-text-color, #9ca3af);
+      line-height: 1.4;
+    }
+    .srow-ctl {
+      margin-left: auto;
+      display: flex;
       align-items: center;
       gap: 8px;
+      flex: none;
     }
-    .formfield > span {
-      user-select: none;
+    .srow-ctl.grow {
+      flex: 1;
+      min-width: 0;
     }
+    ha-button.full-width {
+      width: 100%;
+      justify-content: space-between;
+    }
+    scheduler-combo-selector {
+      min-width: 200px;
+      flex: 1;
+    }
+
+    /* ---- option groups ---- */
+    .optgroup {
+      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+    .optgroup-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 12px;
+    }
+
+    /* ---- radio / check rows ---- */
     div.radio {
       display: flex;
       flex-direction: row;
       align-items: center;
       font-size: 0.875rem;
-      padding-bottom: 8px;
+      padding: 7px 0;
       gap: 8px;
     }
     div.radio > * {
@@ -521,6 +681,21 @@ export class SchedulerCardEditor extends LitElement {
     }
     div.radio ha-icon.checked:hover {
       color: var(--ha-color-fill-primary-loud-hover);
+    }
+    .checkrow {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      padding: 5px 0;
+    }
+    .checkrow-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      user-select: none;
+      cursor: pointer;
     }
   `;
 }

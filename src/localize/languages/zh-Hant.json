@@ -174,7 +174,9 @@
       "card_editor": {
         "tabs": {
           "entities": "實體",
-          "other": "其他"
+          "other": "其他",
+          "primary": "主要設定",
+          "advanced": "進階設定"
         },
         "fields": {
           "title": {
